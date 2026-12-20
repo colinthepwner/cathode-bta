@@ -177,7 +177,8 @@ public final class MonitorInput {
 			release();
 			return;
 		}
-		double dx = mc.thePlayer.x - (d.te.tilePos.x + 0.5), dy = mc.thePlayer.y - (d.te.tilePos.y + 0.5), dz = mc.thePlayer.z - (d.te.tilePos.z + 0.5);
+		double[] c = com.btemu.MonitorSpace.center(d.te.tilePos);
+		double dx = mc.thePlayer.x - c[0], dy = mc.thePlayer.y - c[1], dz = mc.thePlayer.z - c[2];
 		if (dx * dx + dy * dy + dz * dz > REACH * REACH) {
 			release();
 			return;

@@ -21,6 +21,7 @@ public abstract class PlayerControllerMixin {
 
 	private boolean btemu$screenClick(TilePosc pos, Side side) {
 		if (mc.thePlayer == null || mc.currentWorld == null || pos == null || side == null || mc.thePlayer.isSneaking()) return false;
+		pos = com.btemu.MonitorSpace.aim(mc.currentWorld, pos);
 		int id = mc.currentWorld.getBlockId(pos.x(), pos.y(), pos.z());
 		if (MonitorKind.byBlockId(id) == null) return false;
 		int[] f = MonitorGroup.facing3(mc.currentWorld.getBlockData(pos));

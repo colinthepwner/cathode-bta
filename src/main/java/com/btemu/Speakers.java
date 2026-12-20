@@ -33,9 +33,10 @@ public final class Speakers {
 			double sx = 0, sy = 0, sz = 0;
 			for (TileEntitySpeaker s : m) {
 				if (lower(s.tilePos, r.tilePos)) r = s;
-				sx += s.tilePos.x + 0.5;
-				sy += s.tilePos.y + 0.5;
-				sz += s.tilePos.z + 0.5;
+				double[] c = MonitorSpace.center(s.tilePos);
+				sx += c[0];
+				sy += c[1];
+				sz += c[2];
 			}
 			rep = r;
 			cx = sx / m.size();
@@ -86,8 +87,10 @@ public final class Speakers {
 
 	public static double distance(TileEntitySpeaker s, Collection<TilePos> cells) {
 		double best = Double.MAX_VALUE;
+		double[] sp = MonitorSpace.center(s.tilePos);
 		for (TilePos c : cells) {
-			double dx = c.x - s.tilePos.x, dy = c.y - s.tilePos.y, dz = c.z - s.tilePos.z;
+			double[] cp = MonitorSpace.center(c);
+			double dx = cp[0] - sp[0], dy = cp[1] - sp[1], dz = cp[2] - sp[2];
 			best = Math.min(best, dx * dx + dy * dy + dz * dz);
 		}
 		return Math.sqrt(best);
@@ -181,7 +184,8 @@ public final class Speakers {
 	public static void onRename(Player p, TilePos speaker, String name) {
 		World w = p.world;
 		if (w == null) return;
-		double dx = speaker.x + 0.5 - p.x, dy = speaker.y + 0.5 - p.y, dz = speaker.z + 0.5 - p.z;
+		double[] c = MonitorSpace.center(speaker);
+		double dx = c[0] - p.x, dy = c[1] - p.y, dz = c[2] - p.z;
 		if (dx * dx + dy * dy + dz * dz > 12 * 12) return;
 		Group g = groupAt(w, speaker);
 		if (g == null) return;

@@ -146,7 +146,8 @@ public class TileEntityMonitor extends TileEntity implements net.minecraft.core.
 	@Override
 	public boolean stillValid(net.minecraft.core.entity.player.Player player) {
 		if (worldObj == null || worldObj.getTileEntity(tilePos) != this) return false;
-		return player.distanceToSqr(tilePos.x + 0.5, tilePos.y + 0.5, tilePos.z + 0.5) <= 64.0;
+		double[] c = MonitorSpace.center(tilePos);
+		return player.distanceToSqr(c[0], c[1], c[2]) <= 64.0;
 	}
 
 	@Override

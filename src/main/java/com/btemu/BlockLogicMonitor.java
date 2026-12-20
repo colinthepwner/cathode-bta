@@ -65,7 +65,8 @@ public class BlockLogicMonitor extends BlockLogicRotatable {
 	@Override
 	public void onRemoved(@NotNull World world, @NotNull TilePosc tilePos, int data) {
 		if (!world.isClientSide && kind.wooden && world.getTileEntity(tilePos) instanceof TileEntityMonitor te) {
-			te.dropContents(world, tilePos.x(), tilePos.y(), tilePos.z());
+			double[] c = MonitorSpace.center(tilePos);
+			te.dropContents(world, (int) Math.floor(c[0]), (int) Math.floor(c[1]), (int) Math.floor(c[2]));
 		}
 		super.onRemoved(world, tilePos, data);
 		MonitorGroup.invalidate();

@@ -26,7 +26,8 @@ final class TileEntityRendererMonitor extends TileEntityRenderer<TileEntityMonit
 	private static final String GLOW = "/assets/btemu/textures/block/glow.png";
 
 	private static final float BORDER = 2 / 16f;
-	private static final float EPS = 0.002f;
+	private static final float EPS0 = 0.002f;
+	private float EPS = EPS0;
 
 	private final ColorSpill spill = new ColorSpill();
 	private final IntBuffer upload = BufferUtils.createIntBuffer(GameBoy.WIDTH * GameBoy.HEIGHT);
@@ -49,6 +50,7 @@ final class TileEntityRendererMonitor extends TileEntityRenderer<TileEntityMonit
 			|| te.worldObj.getBlockId(te.tilePos.x, te.tilePos.y, te.tilePos.z) != te.kind().blockId) return;
 		MonitorGroup g = GroupCache.get(te);
 		if (!g.isOrigin(te.tilePos)) return;
+		EPS = EPS0 / (float) g.k;
 		MonitorKind kind = te.kind();
 		if (kind == null) return;
 		Display d = Display.get(te.tilePos);
@@ -212,8 +214,15 @@ final class TileEntityRendererMonitor extends TileEntityRenderer<TileEntityMonit
 				baseKey = (2L << 40) | d.fxCounter;
 			}
 
-			double cx = x + g.cx - te0(d).x, cy = y + g.cy - te0(d).y, cz = z + g.cz - te0(d).z;
-			double dist = Math.max(0.05, Math.sqrt(cx * cx + cy * cy + cz * cz));
+			double dist;
+			if (g.k == 1.0) {
+				double cx = x + g.cx - te0(d).x, cy = y + g.cy - te0(d).y, cz = z + g.cz - te0(d).z;
+				dist = Math.max(0.05, Math.sqrt(cx * cx + cy * cy + cz * cz));
+			} else {
+				net.minecraft.core.entity.player.Player p = net.minecraft.client.Minecraft.getMinecraft().thePlayer;
+				double cx = g.cx - p.x, cy = g.cy - (p.y + p.getHeadHeight()), cz = g.cz - p.z;
+				dist = Math.max(0.05, Math.sqrt(cx * cx + cy * cy + cz * cz) / g.k);
+			}
 
 			double pixelPx = (1.0 / SubpixelImage.perBlock(kind)) / dist * 800.0;
 
@@ -280,7 +289,7 @@ final class TileEntityRendererMonitor extends TileEntityRenderer<TileEntityMonit
 		int sub = Math.max(2, Math.min(8, (int) Math.sqrt(24000.0 / Math.max(1, cells))));
 		float top = d.panoTop;
 		int[] fwd = {-g.fx, -g.fy, -g.fz}, right = {g.rx, g.ry, g.rz};
-		double ox = f.origin.x + 0.5 - g.cx, oy = f.origin.y + 0.5 - g.cy, oz = f.origin.z + 0.5 - g.cz;
+		double ox = f.origin.x + 0.5 - g.ccx, oy = f.origin.y + 0.5 - g.ccy, oz = f.origin.z + 0.5 - g.ccz;
 		GLRenderer.setLightmapCoord2i(15, 15);
 		GLRenderer.enableState(State.BLEND);
 		GL41.glBindTexture(GL41.GL_TEXTURE_2D, d.tvTexId);

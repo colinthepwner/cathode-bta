@@ -14,6 +14,10 @@
 
 -keep class com.btemu.mixin.** { *; }
 
+-keep class com.btemu.MonitorSpace { *; }
+-keep class com.btemu.BlockLogicMonitor
+-keep class com.btemu.BlockLogicSpeaker
+
 -keep class org.cef.** { *; }
 -keep class org.lwjgl.sdl.** { *; }
 -keepclassmembers class * extends org.cef.browser.CefBrowser_N { *; }

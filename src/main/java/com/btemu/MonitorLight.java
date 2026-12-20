@@ -35,6 +35,10 @@ public final class MonitorLight {
 	}
 
 	public static void set(World world, int x, int y, int z, int level) {
+		if (MonitorSpace.scaled(y)) {
+			if (MonitorSpace.light != null) MonitorSpace.light.accept(world, new int[]{x, y, z, level});
+			return;
+		}
 		long k = pack(x, y, z);
 		Integer old = level > 0 ? LEVELS.put(k, level) : LEVELS.remove(k);
 		if ((old == null ? 0 : old) != level) {

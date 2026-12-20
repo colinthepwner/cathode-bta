@@ -233,10 +233,10 @@ public final class WebcamFeed {
 			super(mc, player);
 
 			double cx = g.origin.x + 0.5 + g.rx * (g.w - 1) / 2.0, cz = g.origin.z + 0.5 + g.rz * (g.w - 1) / 2.0;
-
-			x = cx + g.fx * 0.35;
-			z = cz + g.fz * 0.35;
-			y = g.origin.y + g.h - 0.1;
+			double[] at = g.world(cx + g.fx * 0.35, g.origin.y + g.h - 0.1, cz + g.fz * 0.35);
+			x = at[0];
+			y = at[1];
+			z = at[2];
 			double px = player.xo + (player.x - player.xo) * pt, pz = player.zo + (player.z - player.zo) * pt;
 			double py = player.yo + (player.y - player.yo) * pt + player.getHeadHeight() - 0.15;
 			double dx = px - x, dy = py - y, dz = pz - z;

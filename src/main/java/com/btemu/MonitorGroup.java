@@ -63,6 +63,8 @@ public final class MonitorGroup {
 	public final int rx, ry, rz, ux, uy, uz, fx, fy, fz;
 
 	public final double cx, cy, cz;
+	public final double ccx, ccy, ccz;
+	public final double k;
 	public final int blockId;
 
 	private MonitorGroup(List<Face> faces, int w, int h, int blockId) {
@@ -85,9 +87,14 @@ public final class MonitorGroup {
 					sz += c.z + 0.5 + 0.5 * f.fz;
 					n++;
 				}
-		cx = sx / n;
-		cy = sy / n;
-		cz = sz / n;
+		ccx = sx / n;
+		ccy = sy / n;
+		ccz = sz / n;
+		double[] c = MonitorSpace.toWorld(ccx, ccy, ccz, origin.y);
+		cx = c[0];
+		cy = c[1];
+		cz = c[2];
+		k = MonitorSpace.k(origin.y);
 		this.blockId = blockId;
 	}
 
@@ -119,7 +126,16 @@ public final class MonitorGroup {
 		return out;
 	}
 
+	public double[] world(double x, double y, double z) {
+		return MonitorSpace.toWorld(x, y, z, origin.y);
+	}
+
 	public double[] hit(double ex, double ey, double ez, double lx, double ly, double lz, double reach) {
+		if (k != 1.0) {
+			double[] e = MonitorSpace.toLocal(ex, ey, ez, origin.y);
+			ex = e[0]; ey = e[1]; ez = e[2];
+			reach /= k;
+		}
 		double[] best = null;
 		double bestT = reach;
 		for (Face f : faces) {
@@ -192,15 +208,15 @@ public final class MonitorGroup {
 	private static final long TTL_MS = 1000;
 	private static final Map<CacheKey, Cached> CACHE = new ConcurrentHashMap<>();
 
-	private record CacheKey(Object world, long pos) {
+	private record CacheKey(Object world, int x, int y, int z) {
 		@Override
 		public boolean equals(Object o) {
-			return o instanceof CacheKey k && k.world == world && k.pos == pos;
+			return o instanceof CacheKey k && k.world == world && k.x == x && k.y == y && k.z == z;
 		}
 
 		@Override
 		public int hashCode() {
-			return System.identityHashCode(world) * 31 + Long.hashCode(pos);
+			return ((System.identityHashCode(world) * 31 + x) * 31 + y) * 31 + z;
 		}
 	}
 
@@ -212,13 +228,13 @@ public final class MonitorGroup {
 
 	public static MonitorGroup of(WorldSource world, TilePosc start) {
 		long now = System.currentTimeMillis();
-		CacheKey k = new CacheKey(world, key(start.x(), start.y(), start.z()));
+		CacheKey k = new CacheKey(world, start.x(), start.y(), start.z());
 		Cached c = CACHE.get(k);
 		if (c != null && now - c.time < TTL_MS) return c.g;
 		if (CACHE.size() > 50_000) CACHE.clear();
 		MonitorGroup g = compute(world, start);
 		Cached e = new Cached(g, now);
-		if (g.holo() || g.w * g.h > 1) g.forEachCell((p, u, v) -> CACHE.put(new CacheKey(world, key(p.x, p.y, p.z)), e));
+		if (g.holo() || g.w * g.h > 1) g.forEachCell((p, u, v) -> CACHE.put(new CacheKey(world, p.x, p.y, p.z), e));
 		CACHE.put(k, e);
 		return g;
 	}

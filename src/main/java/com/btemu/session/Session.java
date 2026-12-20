@@ -81,6 +81,10 @@ public final class Session {
 		return kind.inputDelay() + (EnvironmentHelper.isMultiplayerServer() ? 3 : 0);
 	}
 
+	double wx() { return com.btemu.MonitorSpace.center(pos)[0]; }
+	double wy() { return com.btemu.MonitorSpace.center(pos)[1]; }
+	double wz() { return com.btemu.MonitorSpace.center(pos)[2]; }
+
 	int dim() {
 		return world.dimension.id;
 	}
@@ -272,12 +276,12 @@ public final class Session {
 
 	void onTvFrame(Player p, byte[] jpeg) {
 		if (tvHost.isEmpty() || !p.username.equals(tvHost) || jpeg.length > 60_000) return;
-		NetworkHandler.sendToAllAround(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, RADIUS, dim(), new Msgs.TvFrameDown(pos, jpeg));
+		NetworkHandler.sendToAllAround(wx(), wy(), wz(), RADIUS, dim(), new Msgs.TvFrameDown(pos, jpeg));
 	}
 
 	void onTvAudio(Player p, byte[] pcm) {
 		if (tvHost.isEmpty() || !p.username.equals(tvHost) || pcm.length > 60_000) return;
-		NetworkHandler.sendToAllAround(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, RADIUS, dim(), new Msgs.TvAudioDown(pos, pcm));
+		NetworkHandler.sendToAllAround(wx(), wy(), wz(), RADIUS, dim(), new Msgs.TvAudioDown(pos, pcm));
 	}
 
 	public boolean isRunning() {
@@ -480,7 +484,7 @@ public final class Session {
 			m.masks[i] = (int) outbox.get(i)[1];
 		}
 		outbox.clear();
-		NetworkHandler.sendToAllAround(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, RADIUS, dim(), m);
+		NetworkHandler.sendToAllAround(wx(), wy(), wz(), RADIUS, dim(), m);
 	}
 
 	private int tvPrevMask = 0;
@@ -733,7 +737,7 @@ public final class Session {
 	}
 
 	void broadcastState() {
-		NetworkHandler.sendToAllAround(pos.x + 0.5, pos.y + 0.5, pos.z + 0.5, RADIUS, dim(), stateMsg());
+		NetworkHandler.sendToAllAround(wx(), wy(), wz(), RADIUS, dim(), stateMsg());
 	}
 
 	void broadcastSnapshot(Player to) {

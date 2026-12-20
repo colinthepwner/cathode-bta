@@ -112,9 +112,10 @@ final class MonitorAudio {
 		float ref = cabinet ? 1.0f : 1.5f + 0.75f * size;
 
 		double cy = g.cy;
-		double fx = g.origin.x + 0.5 + g.fx * 0.5, fz = g.origin.z + 0.5 + g.fz * 0.5;
-		double lx = fx - g.rx * 0.5, lz = fz - g.rz * 0.5;
-		double rx = fx + g.rx * (g.w - 0.5), rz = fz + g.rz * (g.w - 0.5);
+		double gk = g.k;
+		double fx = (g.origin.x + 0.5 + g.fx * 0.5) * gk, fz = (g.origin.z + 0.5 + g.fz * 0.5) * gk;
+		double lx = fx - g.rx * 0.5 * gk, lz = fz - g.rz * 0.5 * gk;
+		double rx = fx + g.rx * (g.w - 0.5) * gk, rz = fz + g.rz * (g.w - 0.5) * gk;
 		if (!g.flatWall()) {
 
 			lx = rx = g.cx;
@@ -129,14 +130,14 @@ final class MonitorAudio {
 
 		if (cabinet) {
 
-			double mx0 = g.origin.x + 0.5, mz0 = g.origin.z + 0.5;
+			double mx0 = (g.origin.x + 0.5) * gk, mz0 = (g.origin.z + 0.5) * gk;
 			lx = rx = mx0;
 			lz = rz = mz0;
 		}
 		if (stereoWidth > 0 && g.flatWall()) {
 
-			lx -= g.rx * 0.75; lz -= g.rz * 0.75;
-			rx += g.rx * 0.75; rz += g.rz * 0.75;
+			lx -= g.rx * 0.75 * gk; lz -= g.rz * 0.75 * gk;
+			rx += g.rx * 0.75 * gk; rz += g.rz * 0.75 * gk;
 		}
 		float[] left = edge(p, lx, cy, lz, earRx, earRz, ref, loud, g);
 		float[] right = edge(p, rx, cy, rz, earRx, earRz, ref, loud, g);
